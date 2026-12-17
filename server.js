@@ -648,8 +648,12 @@ const PAGE_TEMPLATE = `<!DOCTYPE html>
       if (!href || href.startsWith('http') || href.startsWith('/_') || href.startsWith('#')) return;
       // Let browser handle download links and raw asset URLs natively
       if (a.hasAttribute('download') || href.indexOf('?download') !== -1 || href.indexOf('?raw') !== -1) return;
+      // Resolve relative links ("sibling.md", "sub/doc.md", "../x.md") against
+      // the current page, as a native navigation would. /_api/content only
+      // understands absolute paths, so a raw relative href rendered "undefined".
+      var target = new URL(href, window.location.href);
       e.preventDefault();
-      navigateTo(href);
+      navigateTo(decodeURIComponent(target.pathname));
     });
 
     // Handle back/forward
